@@ -24,8 +24,8 @@ $minutes=max(5,min(60,(int)($config['setup_link_minutes']??30)));
 $pdo->beginTransaction();
 try {
     $pdo->prepare('UPDATE ypc_password_setup_tokens SET used_at=NOW() WHERE ypc_user_id=? AND used_at IS NULL')->execute([$uid]);
-    $pdo->prepare('INSERT INTO ypc_password_setup_tokens(ypc_user_id,token_hash,expires_at) VALUES(?,?,DATE_ADD(NOW(),INTERVAL ? MINUTE))')
-        ->execute([$uid,hash('sha256',$token),$minutes]);
+    $pdo->prepare('INSERT INTO ypc_password_setup_tokens(ypc_user_id,token_hash,expires_at) VALUES(?,?,DATE_ADD(NOW(),INTERVAL {$minutes} MINUTE))')
+        ->execute([$uid,hash('sha256',$token)]);
     $pdo->prepare('UPDATE ypc_users SET must_change_password=1 WHERE id=?')->execute([$uid]);
     $pdo->commit();
 } catch (Throwable $e) {

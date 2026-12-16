@@ -66,7 +66,7 @@ if ($action === 'launch') {
     if (!$appUserId) { http_response_code(403); exit('Your YPC account is not yet linked to this application. Contact IT.'); }
     $code=bin2hex(random_bytes(32));
     $seconds=max(30,min(120,(int)($config['sso_code_seconds']??60)));
-    $q=$pdo->prepare('INSERT INTO ypc_sso_codes(code_hash,ypc_user_id,audience,expires_at) VALUES(?,?,?,DATE_ADD(NOW(),INTERVAL {$seconds} SECOND))');
+    $q=$pdo->prepare("INSERT INTO ypc_sso_codes(code_hash,ypc_user_id,audience,expires_at) VALUES(?,?,?,DATE_ADD(NOW(),INTERVAL {$seconds} SECOND))");
     $q->execute([hash('sha256',$code),(int)$_SESSION['ypc_user']['id'],$app]);
     ypc_audit($pdo,(int)$_SESSION['ypc_user']['id'],(string)$_SESSION['ypc_user']['username'],'sso_issued');
     $target=$config['apps'][$app]??'';

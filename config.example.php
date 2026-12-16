@@ -19,6 +19,11 @@ return [
     'session_secure' => true,
     'setup_link_minutes' => 30,
     'sso_code_seconds' => 60,
+    // Set the real HTTPS application URLs after deployment.
+    'apps' => [
+        'carpass' => 'https://carpass.example.com',
+        'mis' => 'https://mis.example.com',
+    ],
     // Set to true only after HTTPS is active.
     'https_required' => true,
 ];

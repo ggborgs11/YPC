@@ -38,14 +38,14 @@ if ($action === 'setup') {
         else {
             $pdo->beginTransaction();
             try {
-                $q=$pdo->prepare('SELECT t.id,t.ypc_user_id FROM ypc_password_setup_tokens t WHERE t.token_hash=? AND t.used_at IS NULL AND t.expires_at>NOW() FOR UPDATE');
+                $q=$pdo->prepare('SELECT t.id,t.ypc_user_id,u.username FROM ypc_password_setup_tokens t JOIN ypc_users u ON u.id=t.ypc_user_id WHERE t.token_hash=? AND t.used_at IS NULL AND t.expires_at>NOW() FOR UPDATE');
                 $q->execute([hash('sha256',$token)]); $row=$q->fetch();
                 if (!$row) throw new RuntimeException('This setup link is invalid, expired, or already used.');
                 $u=$pdo->prepare('UPDATE ypc_users SET password_hash=?,must_change_password=0 WHERE id=? AND is_active=1');
                 $u->execute([password_hash($password,PASSWORD_DEFAULT),(int)$row['ypc_user_id']]);
                 if (!$u->rowCount()) throw new RuntimeException('The account is inactive or could not be updated.');
                 $pdo->prepare('UPDATE ypc_password_setup_tokens SET used_at=NOW() WHERE id=?')->execute([(int)$row['id']]);
-                ypc_audit($pdo,(int)$row['ypc_user_id'],'','password_setup');
+                ypc_audit($pdo,(int)$row['ypc_user_id'],(string)$row['username'],'password_setup');
                 $pdo->commit();
                 ypc_page('Password created','<h1>Password created</h1><p>Your YPC password is ready. You can now sign in to the YPC Portal and open either system.</p><a class="button" href="auth.php?action=login">Sign in</a>');
             } catch (Throwable $e) {
@@ -81,7 +81,7 @@ if ($_SERVER['REQUEST_METHOD']==='POST') {
     $password=(string)($_POST['password']??'');
     $q=$pdo->prepare('SELECT id,full_name,username,password_hash,is_active,must_change_password FROM ypc_users WHERE username=? OR email=? LIMIT 1');
     $q->execute([$username,$username]); $u=$q->fetch();
-    if ($u && (int)$u['is_active']===1 && password_verify($password,$u['password_hash'])) {
+    if ($u && (int)$u['is_active']===1 && (int)$u['must_change_password']===0 && password_verify($password,$u['password_hash'])) {
         session_regenerate_id(true);
         $_SESSION['ypc_user']=['id'=>(int)$u['id'],'full_name'=>$u['full_name'],'username'=>$u['username']];
         ypc_audit($pdo,(int)$u['id'],$username,'login_success');

@@ -18,7 +18,7 @@ $q=$pdo->prepare('SELECT id,username,is_active FROM ypc_users WHERE id=?');
 $q->execute([$uid]); $user=$q->fetch();
 if (!$user || (int)$user['is_active'] !== 1) { fwrite(STDERR, "Active YPC user not found.\n"); exit(1); }
 $base=rtrim((string)($config['app_url']??''),'/');
-if (!preg_match('~^https://~i',$base)) { fwrite(STDERR, "Set app_url to the real HTTPS portal URL first.\\n"); exit(1); }
+if (!preg_match('~^https://~i',$base)) { fwrite(STDERR, "Set app_url to the real HTTPS portal URL first.\n"); exit(1); }
 $token=bin2hex(random_bytes(32));
 $minutes=max(5,min(60,(int)($config['setup_link_minutes']??30)));
 $pdo->beginTransaction();
@@ -32,7 +32,5 @@ try {
     if ($pdo->inTransaction()) $pdo->rollBack();
     fwrite(STDERR, "Could not create setup link.\n"); exit(1);
 }
-$base=rtrim((string)($config['app_url']??''),'/');
-if (!preg_match('~^https://~i',$base)) { fwrite(STDERR, "Set app_url to the real HTTPS portal URL first.\n"); exit(1); }
 echo $base.'/auth.php?action=setup&token='.$token.PHP_EOL;
 echo 'Expires in '.$minutes.' minutes. Send privately to the verified employee; do not publish or commit this URL.'.PHP_EOL;

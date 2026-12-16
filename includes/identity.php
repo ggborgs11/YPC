@@ -15,6 +15,7 @@ function ypc_db(array $config): PDO {
 
 function ypc_start_session(array $config): void {
     if (session_status() === PHP_SESSION_ACTIVE) return;
+    ini_set('session.use_strict_mode', '1');
     session_name($config['session_name'] ?? 'YPCSESSID');
     session_set_cookie_params([
         'lifetime' => 0, 'path' => '/', 'secure' => (bool)($config['session_secure'] ?? true),

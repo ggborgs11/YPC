@@ -1,13 +1,18 @@
 <?php
 declare(strict_types=1);
+$configFile = __DIR__ . '/config.php';
+if (!is_file($configFile)) { http_response_code(500); exit('YPC Portal is not configured. Copy config.example.php to config.php and configure it.'); }
+$config = require $configFile;
+require_once __DIR__ . '/includes/identity.php';
+ypc_start_session($config);
 
 /*
  * YPC Portal
  * Update these URLs if Carpass or MIS Ticketing System are hosted on
  * different domains or subdomains.
  */
-$carpassUrl = '/Carpass/';
-$misUrl = '/MIS-Ticketing-System/';
+$carpassUrl = 'auth.php?action=launch&app=carpass';
+$misUrl = 'auth.php?action=launch&app=mis';
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -173,7 +178,8 @@ h1 {
         <img src="assets/yumex-logo.svg" alt="Yumex Philippines Corporation">
         <p class="eyebrow">Yumex Philippines Corporation</p>
         <h1>YPC Portal</h1>
-        <p class="subtitle">Welcome. Select the system you want to access.</p>
+        <p class="subtitle">Welcome. Sign in once to access Carpass and MIS Ticketing with your YPC account.</p>
+        <p><?php if (!empty($_SESSION['ypc_user'])): ?><strong><?= htmlspecialchars($_SESSION['ypc_user']['full_name'], ENT_QUOTES, 'UTF-8') ?></strong> · <a href="auth.php?action=logout">Sign out</a><?php else: ?><a href="auth.php?action=login">Sign in to YPC</a><?php endif; ?></p>
     </header>
 
     <section class="apps" aria-label="Available systems">
